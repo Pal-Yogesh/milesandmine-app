@@ -26,6 +26,11 @@ export async function getAccessToken(): Promise<string | null> {
   return user ? getIdToken(user) : null;
 }
 
+/** The name on the Google account, or an empty string. */
+export function getSuggestedName(): string {
+  return getAuth().currentUser?.displayName ?? '';
+}
+
 export async function signUpWithEmail(email: string, password: string) {
   await createUserWithEmailAndPassword(getAuth(), email, password);
 }

@@ -71,8 +71,30 @@ function RootNavigator() {
         <Stack.Screen name="complete-profile" />
       </Stack.Protected>
 
+      <Stack.Protected guard={status === 'needsName'}>
+        <Stack.Screen name="choose-name" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={status === 'needsFocus'}>
+        <Stack.Screen name="choose-focus" />
+      </Stack.Protected>
+
       <Stack.Protected guard={status === 'ready'}>
-        <Stack.Screen name="index" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="pair" options={formHeader} />
+        <Stack.Screen name="join" options={formHeader} />
+        <Stack.Screen name="leave" options={formHeader} />
+        <Stack.Screen name="question" options={formHeader} />
+        <Stack.Screen name="dates" options={formHeader} />
+        <Stack.Screen name="add-date" options={formHeader} />
+        <Stack.Screen name="check-in" options={formHeader} />
+        <Stack.Screen name="check-ins" options={formHeader} />
+        <Stack.Screen name="writing/[kind]/index" options={formHeader} />
+        <Stack.Screen name="writing/[kind]/[id]" options={formHeader} />
+        <Stack.Screen name="breathe" options={formHeader} />
+        <Stack.Screen name="help" options={formHeader} />
+        <Stack.Screen name="change-name" options={formHeader} />
+        <Stack.Screen name="change-focus" options={formHeader} />
       </Stack.Protected>
     </Stack>
   );

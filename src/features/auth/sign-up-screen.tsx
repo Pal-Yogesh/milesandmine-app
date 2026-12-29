@@ -3,12 +3,12 @@ import { useState } from 'react';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
+import { ErrorText } from '@/components/ui/error-text';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { isEmail, MIN_PASSWORD_LENGTH } from '@/features/auth/credentials';
 import { GoogleButton } from '@/features/auth/google-button';
 import { signUpWithEmail } from '@/lib/auth';
-import { getErrorMessage } from '@/lib/error-message';
 
 /** On success the session changes and the navigator leaves this screen by itself. */
 export function SignUpScreen() {
@@ -53,11 +53,7 @@ export function SignUpScreen() {
         hint={passwordRule}
         error={showErrors && !isPasswordValid ? passwordRule : null}
       />
-      {signUp.error ? (
-        <AppText variant="caption" color="danger" accessibilityLiveRegion="polite">
-          {getErrorMessage(signUp.error)}
-        </AppText>
-      ) : null}
+      <ErrorText error={signUp.error} />
       <Button label="Create account" onPress={submit} loading={signUp.isPending} />
       <GoogleButton disabled={signUp.isPending} />
     </Screen>

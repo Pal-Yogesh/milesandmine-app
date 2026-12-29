@@ -19,6 +19,8 @@ export const Colors = {
   accentPressed: '#BF9963',
   onAccent: Palette.burgundy,
   danger: '#FF9C94',
+  /** Background of the logo artwork. Plane images blend into it. */
+  logoTile: '#FEC9BC',
 } as const;
 
 /** One family per weight: Android does not resolve weights of runtime-loaded fonts. */
@@ -31,6 +33,7 @@ export const Fonts = {
 export const Typography = {
   display: { fontFamily: Fonts.heading, fontSize: 30, lineHeight: 40 },
   wordmark: { fontFamily: Fonts.heading, fontSize: 24, lineHeight: 34 },
+  code: { fontFamily: Fonts.bodyStrong, fontSize: 36, lineHeight: 46, letterSpacing: 2 },
   body: { fontFamily: Fonts.body, fontSize: 16, lineHeight: 25 },
   label: { fontFamily: Fonts.bodyStrong, fontSize: 16, lineHeight: 22 },
   caption: { fontFamily: Fonts.body, fontSize: 13, lineHeight: 19 },

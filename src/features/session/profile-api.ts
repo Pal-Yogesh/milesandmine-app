@@ -1,3 +1,4 @@
+import type { Focus } from '@/features/focus/focus-options';
 import { useOnboardingStore } from '@/features/onboarding/onboarding-store';
 import { ApiError, apiRequest } from '@/lib/api-client';
 
@@ -5,12 +6,22 @@ export type Profile = {
   id: string;
   isAdult: true;
   adultConfirmedAt: string;
+  /** Null until the person has entered one. A partner can see it. */
+  displayName: string | null;
+  /** Null until the person has chosen. */
+  focus: Focus | null;
 };
 
 export const profileKey = (userId: string | null) => ['profile', userId] as const;
 
 export function createProfile(dateOfBirth: string) {
   return apiRequest<Profile>('/users/me', { method: 'PUT', body: { dateOfBirth } });
+}
+
+type ProfileChanges = { focus?: Focus; displayName?: string };
+
+export function updateProfile(changes: ProfileChanges) {
+  return apiRequest<Profile>('/users/me', { method: 'PATCH', body: changes });
 }
 
 async function fetchProfile(signal: AbortSignal): Promise<Profile | null> {

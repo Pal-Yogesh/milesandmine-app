@@ -1,8 +1,13 @@
-import { QueryClient } from '@tanstack/react-query';
+import { focusManager, QueryClient } from '@tanstack/react-query';
+import { AppState } from 'react-native';
 
 import { ApiError } from '@/lib/api-client';
 
 const MAX_RETRIES = 2;
+
+// React Query only knows browser tabs. This pauses polling while the app is in the
+// background and refreshes stale data when the person comes back.
+AppState.addEventListener('change', (state) => focusManager.setFocused(state === 'active'));
 
 export const queryClient = new QueryClient({
   defaultOptions: {

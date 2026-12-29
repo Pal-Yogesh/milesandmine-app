@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "198146544593-jqa0drktgj86su2gp8rspodm1atem07a.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.milesandmine.app",
+            "certificate_hash": "7efe436c364589283c082807948633e2407f7b97"
+          }
+        },
+        {
           "client_id": "198146544593-u73vqujfo3839526l3shjvki6kqj1t3h.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -29,6 +37,13 @@
             {
               "client_id": "198146544593-u73vqujfo3839526l3shjvki6kqj1t3h.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "198146544593-7rupsssdk7mnvjfd2ep5fh59nvej0o4r.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.milesandmine.app"
+              }
             }
           ]
         }

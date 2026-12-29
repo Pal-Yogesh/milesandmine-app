@@ -8,9 +8,19 @@ type TextFieldProps = Omit<TextInputProps, 'style'> & {
   label: string;
   hint?: string;
   error?: string | null;
+  /** For long writing. Use with `multiline`. */
+  tall?: boolean;
 };
 
-export function TextField({ label, hint, error, onFocus, onBlur, ...props }: TextFieldProps) {
+export function TextField({
+  label,
+  hint,
+  error,
+  tall = false,
+  onFocus,
+  onBlur,
+  ...props
+}: TextFieldProps) {
   const [isFocused, setIsFocused] = useState(false);
   const message = error ?? hint;
 
@@ -22,7 +32,13 @@ export function TextField({ label, hint, error, onFocus, onBlur, ...props }: Tex
         accessibilityHint={hint}
         placeholderTextColor={Colors.textMuted}
         selectionColor={Colors.accent}
-        style={[styles.input, isFocused && styles.focused, error ? styles.invalid : null]}
+        style={[
+          styles.input,
+          props.multiline && styles.multiline,
+          tall && styles.tall,
+          isFocused && styles.focused,
+          error ? styles.invalid : null,
+        ]}
         onFocus={(event) => {
           setIsFocused(true);
           onFocus?.(event);
@@ -59,6 +75,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface,
     color: Colors.text,
   },
+  multiline: { minHeight: 112, paddingVertical: Spacing.md, textAlignVertical: 'top' },
+  tall: { minHeight: 280 },
   focused: { borderColor: Colors.accent },
   invalid: { borderColor: Colors.danger },
 });

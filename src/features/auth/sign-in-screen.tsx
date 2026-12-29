@@ -3,12 +3,12 @@ import { useState } from 'react';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
+import { ErrorText } from '@/components/ui/error-text';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { isEmail } from '@/features/auth/credentials';
 import { GoogleButton } from '@/features/auth/google-button';
 import { sendPasswordReset, signInWithEmail } from '@/lib/auth';
-import { getErrorMessage } from '@/lib/error-message';
 
 /** On success the session changes and the navigator leaves this screen by itself. */
 export function SignInScreen() {
@@ -65,11 +65,7 @@ export function SignInScreen() {
         onSubmitEditing={submit}
         error={passwordError}
       />
-      {error ? (
-        <AppText variant="caption" color="danger" accessibilityLiveRegion="polite">
-          {getErrorMessage(error)}
-        </AppText>
-      ) : null}
+      <ErrorText error={error} />
       {reset.isSuccess ? (
         <AppText variant="caption" accessibilityLiveRegion="polite">
           If this email has an account, a reset link is on its way.

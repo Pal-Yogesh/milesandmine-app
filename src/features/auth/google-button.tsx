@@ -1,9 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 
-import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
+import { ErrorText } from '@/components/ui/error-text';
 import { signInWithGoogle } from '@/lib/auth';
-import { getErrorMessage } from '@/lib/error-message';
 
 /** Google uses one flow for new and returning people, so both auth screens share this. */
 export function GoogleButton({ disabled }: { disabled?: boolean }) {
@@ -18,11 +17,7 @@ export function GoogleButton({ disabled }: { disabled?: boolean }) {
         loading={google.isPending}
         disabled={disabled}
       />
-      {google.error ? (
-        <AppText variant="caption" color="danger" accessibilityLiveRegion="polite">
-          {getErrorMessage(google.error)}
-        </AppText>
-      ) : null}
+      <ErrorText error={google.error} />
     </>
   );
 }

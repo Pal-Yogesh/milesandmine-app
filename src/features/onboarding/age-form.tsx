@@ -1,15 +1,10 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
+import { Intro } from '@/components/ui/intro';
 import { TextField } from '@/components/ui/text-field';
-import { Spacing } from '@/constants/theme';
-import {
-  formatDateInput,
-  isOldEnough,
-  parseDateInput,
-} from '@/features/onboarding/date-of-birth';
+import { isOldEnough, parseDateOfBirth } from '@/features/onboarding/date-of-birth';
+import { formatDateInput } from '@/lib/date-input';
 
 type AgeFormProps = {
   onSubmit: (dateOfBirth: string) => void;
@@ -23,7 +18,7 @@ export function AgeForm({ onSubmit, loading, serverError }: AgeFormProps) {
   const [error, setError] = useState<string | null>(null);
 
   function submit() {
-    const dateOfBirth = parseDateInput(text);
+    const dateOfBirth = parseDateOfBirth(text);
 
     if (!dateOfBirth) {
       setError('Enter your date of birth as DD/MM/YYYY.');
@@ -37,14 +32,9 @@ export function AgeForm({ onSubmit, loading, serverError }: AgeFormProps) {
 
   return (
     <>
-      <View style={styles.intro}>
-        <AppText variant="display" accessibilityRole="header">
-          When were you born?
-        </AppText>
-        <AppText color="textMuted">
-          Miles & Mine is for adults only. We use this once to check your age and do not save it.
-        </AppText>
-      </View>
+      <Intro title="When were you born?">
+        Miles & Mine is for adults only. We use this once to check your age and do not save it.
+      </Intro>
       <TextField
         label="Date of birth"
         placeholder="DD/MM/YYYY"
@@ -62,7 +52,3 @@ export function AgeForm({ onSubmit, loading, serverError }: AgeFormProps) {
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  intro: { gap: Spacing.sm, marginBottom: Spacing.sm },
-});

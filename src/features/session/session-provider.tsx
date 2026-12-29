@@ -1,14 +1,22 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
 
-import { loadProfile, profileKey } from '@/features/session/profile-api';
+import { loadProfile, profileKey, type Profile } from '@/features/session/profile-api';
 import { subscribeToUserId } from '@/lib/auth';
 
-type SessionStatus = 'loading' | 'signedOut' | 'needsProfile' | 'ready' | 'error';
+type SessionStatus =
+  | 'loading'
+  | 'signedOut'
+  | 'needsProfile'
+  | 'needsName'
+  | 'needsFocus'
+  | 'ready'
+  | 'error';
 
 type Session = {
   status: SessionStatus;
   userId: string | null;
+  profile: Profile | null;
   retry: () => void;
 };
 
@@ -39,7 +47,10 @@ export function SessionProvider({ children }: PropsWithChildren) {
   function getStatus(): SessionStatus {
     if (userId === undefined) return 'loading';
     if (userId === null) return 'signedOut';
-    if (profile.data) return 'ready';
+    if (profile.data) {
+      if (!profile.data.displayName) return 'needsName';
+      return profile.data.focus ? 'ready' : 'needsFocus';
+    }
     if (profile.data === null) return 'needsProfile';
     return profile.isError && !profile.isFetching ? 'error' : 'loading';
   }
@@ -47,6 +58,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const session: Session = {
     status: getStatus(),
     userId: userId ?? null,
+    profile: profile.data ?? null,
     retry: () => void profile.refetch(),
   };
 
