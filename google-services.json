@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "198146544593",
+    "project_id": "milesandmine-241ab",
+    "storage_bucket": "milesandmine-241ab.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:198146544593:android:1bd6ee8101c97f55b186f0",
+        "android_client_info": {
+          "package_name": "com.milesandmine.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "198146544593-u73vqujfo3839526l3shjvki6kqj1t3h.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBCtTRr82HjIg6E5jlRKO-jc_lisdRClR4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "198146544593-u73vqujfo3839526l3shjvki6kqj1t3h.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
