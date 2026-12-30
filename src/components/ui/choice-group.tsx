@@ -1,7 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
-import { Colors, Spacing } from '@/constants/theme';
+import { PressableScale } from '@/components/ui/pressable-scale';
+import { Spacing } from '@/constants/theme';
+import { useColors } from '@/providers/theme-context';
 
 type ChoiceGroupProps<T extends string | number> = {
   label: string;
@@ -17,6 +19,8 @@ export function ChoiceGroup<T extends string | number>({
   value,
   onChange,
 }: ChoiceGroupProps<T>) {
+  const colors = useColors();
+
   return (
     <View style={styles.container}>
       <AppText variant="label">{label}</AppText>
@@ -24,17 +28,21 @@ export function ChoiceGroup<T extends string | number>({
         {options.map((option) => {
           const isSelected = option.value === value;
           return (
-            <Pressable
+            <PressableScale
               key={option.value}
               accessibilityRole="radio"
               accessibilityLabel={option.label}
               accessibilityState={{ checked: isSelected }}
               onPress={() => onChange(option.value)}
-              style={[styles.option, isSelected && styles.selected]}>
+              style={[
+                styles.option,
+                { borderColor: isSelected ? colors.accent : colors.border },
+                isSelected && { backgroundColor: colors.accent },
+              ]}>
               <AppText variant="body" color={isSelected ? 'onAccent' : 'text'}>
                 {option.label}
               </AppText>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </View>
@@ -54,7 +62,5 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: Colors.border,
   },
-  selected: { backgroundColor: Colors.accent, borderColor: Colors.accent },
 });

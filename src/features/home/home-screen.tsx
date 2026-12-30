@@ -1,86 +1,141 @@
 import { useRouter } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
-import { Button } from '@/components/ui/button';
-import { Intro } from '@/components/ui/intro';
+import { Avatar, AvatarPair } from '@/components/ui/avatar';
 import { NavRow } from '@/components/ui/nav-row';
-import { QueryStatus } from '@/components/ui/query-status';
+import { PictureTile } from '@/components/ui/picture-tile';
+import { Reveal } from '@/components/ui/reveal';
 import { Screen } from '@/components/ui/screen';
-import { SharedSpace } from '@/features/home/shared-space';
-import type { PairingState } from '@/features/pairing/pairing-api';
-import { usePairing } from '@/features/pairing/use-pairing';
+import { TileGrid } from '@/components/ui/tile-grid';
+import { Spacing } from '@/constants/theme';
+import { PartnerCareNote } from '@/features/care-note/partner-care-note';
+import { FeelingCard } from '@/features/check-in/feeling-card';
+import { formatCountdown, sortByNext } from '@/features/dates/countdown';
+import { useDates } from '@/features/dates/dates-api';
+import type { Focus } from '@/features/focus/focus-options';
+import { MomentCard } from '@/features/home/moment-card';
+import { ConnectCard } from '@/features/pairing/connect-card';
+import { usePartner } from '@/features/pairing/use-pairing';
+import { getQuestionStatus, useDailyQuestion } from '@/features/question/question-api';
 import { useSession } from '@/features/session/session-provider';
 import { getPromptOfTheDay } from '@/features/writing/prompts';
 
+/** Only what matters today. Everything else has its own tab. */
 export function HomeScreen() {
-  const router = useRouter();
   const { profile } = useSession();
+  const partner = usePartner();
+  const name = profile?.displayName ?? '';
   const focus = profile?.focus ?? 'couple';
-  const prompt = getPromptOfTheDay(focus);
+  const isCouple = focus === 'couple';
 
   return (
-    <Screen>
-      <Intro title={`Hello, ${profile?.displayName ?? ''}`} />
-      {focus === 'couple' ? <CoupleSection /> : null}
-
-      <AppText variant="label" color="accent">
-        Just for you
-      </AppText>
-      <NavRow
-        label="How are you feeling?"
-        value="Take a moment to check in"
-        onPress={() => router.push('/check-in')}
-      />
-      <NavRow
-        label="Something to write about"
-        value={prompt}
-        onPress={() =>
-          router.push({
-            pathname: '/writing/[kind]/[id]',
-            params: { kind: 'journal', id: 'new', prompt },
-          })
-        }
-      />
-      {focus === 'couple' ? null : (
-        <NavRow
-          label="Want to send a message?"
-          value="Write it as an unsent letter first, then decide later"
-          onPress={() =>
-            router.push({ pathname: '/writing/[kind]/[id]', params: { kind: 'letters', id: 'new' } })
-          }
-        />
-      )}
+    <Screen ambient>
+      <Reveal style={styles.header}>
+        <View style={styles.greeting}>
+          <AppText color="textMuted">{getGreeting()}</AppText>
+          <AppText variant="display" accessibilityRole="header" numberOfLines={1}>
+            {name}
+          </AppText>
+        </View>
+        {partner ? (
+          <AvatarPair name={name} partnerName={partner.partnerName} />
+        ) : (
+          <Avatar name={name} />
+        )}
+      </Reveal>
+      {partner ? <PartnerCareNote partner={partner} /> : null}
+      <Reveal index={1}>
+        {partner ? <TodayTogether /> : isCouple ? <ConnectCard /> : <TodayAlone focus={focus} />}
+      </Reveal>
+      <Reveal index={2}>
+        <FeelingCard />
+      </Reveal>
+      {isCouple ? null : <Shortcuts />}
     </Screen>
   );
 }
 
-const INVITE_COPY: Record<
-  Exclude<PairingState['status'], 'paired'>,
-  { text: string; action: string }
-> = {
-  none: {
-    text: 'Pair with your partner to open your shared space.',
-    action: 'Pair with my partner',
-  },
-  inviting: { text: 'Your code is ready for your partner.', action: 'See my code' },
-  confirming: { text: 'Someone used your code. Check that it is your partner.', action: 'Check now' },
-  waiting: { text: 'Your partner still has to confirm.', action: 'See my request' },
-};
+function getGreeting(hour = new Date().getHours()): string {
+  if (hour >= 5 && hour < 12) return 'Good morning';
+  return hour >= 12 && hour < 17 ? 'Good afternoon' : 'Good evening';
+}
 
-function CoupleSection() {
+function TodayTogether() {
   const router = useRouter();
-  const pairing = usePairing();
+  const question = useDailyQuestion();
+  const dates = useDates();
+  const next = dates.data && sortByNext(dates.data)[0];
 
-  if (!pairing.data) return <QueryStatus query={pairing} rows={2} />;
-  if (pairing.data.status === 'paired') {
-    return <SharedSpace partnerName={pairing.data.partnerName} />;
-  }
-
-  const { text, action } = INVITE_COPY[pairing.data.status];
   return (
-    <>
-      <AppText color="textMuted">{text}</AppText>
-      <Button label={action} onPress={() => router.push('/pair')} />
-    </>
+    <View style={styles.group}>
+      <MomentCard
+        label="Today’s question"
+        title={question.data?.question ?? 'Answer on your own, then open both together'}
+        action={getQuestionStatus(question.data)}
+        onPress={() => router.push('/question')}
+      />
+      {next && next.days >= 0 ? (
+        <NavRow
+          icon="calendar"
+          label={next.title}
+          value={formatCountdown(next.days)}
+          onPress={() => router.push('/dates')}
+        />
+      ) : null}
+    </View>
   );
 }
+
+function TodayAlone({ focus }: { focus: Focus }) {
+  const router = useRouter();
+  const prompt = getPromptOfTheDay(focus);
+
+  return (
+    <MomentCard
+      label="Something to write about"
+      title={prompt}
+      action="Start writing"
+      onPress={() =>
+        router.push({
+          pathname: '/writing/[kind]/[id]',
+          params: { kind: 'journal', id: 'new', prompt },
+        })
+      }
+    />
+  );
+}
+
+function Shortcuts() {
+  const router = useRouter();
+
+  return (
+    <TileGrid>
+      <PictureTile
+        picture="letter"
+        label="Want to message them?"
+        value="Write it here first, unsent"
+        onPress={() =>
+          router.push({ pathname: '/writing/[kind]/[id]', params: { kind: 'letters', id: 'new' } })
+        }
+      />
+      <PictureTile
+        picture="breathe"
+        label="Take a pause"
+        value="Breathe for a minute"
+        onPress={() => router.push('/breathe')}
+      />
+    </TileGrid>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    marginBottom: Spacing.sm,
+  },
+  greeting: { flex: 1 },
+  group: { gap: Spacing.md },
+});

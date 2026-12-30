@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Radius, Spacing } from '@/constants/theme';
-import { signOut } from '@/lib/auth';
+import { leaveSession } from '@/features/session/leave-session';
 
 export function SessionLoadingScreen() {
   return (
@@ -22,7 +22,7 @@ export function SessionLoadingScreen() {
 }
 
 export function SessionErrorScreen({ onRetry }: { onRetry: () => void }) {
-  const leave = useMutation({ mutationFn: signOut });
+  const leave = useMutation({ mutationFn: leaveSession });
 
   return (
     <Screen>

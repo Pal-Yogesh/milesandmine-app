@@ -3,11 +3,12 @@ import { Share, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { ErrorText } from '@/components/ui/error-text';
 import { Intro } from '@/components/ui/intro';
 import { Screen } from '@/components/ui/screen';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { formatInviteCode } from '@/features/pairing/invite-code';
 import { cancelInvite, confirmInvite, createInvite } from '@/features/pairing/pairing-api';
 import { usePairing, usePairingAction } from '@/features/pairing/use-pairing';
@@ -55,7 +56,7 @@ function StartStep() {
 
   return (
     <>
-      <Intro title="Bring your partner in">
+      <Intro title="Connect with your partner">
         One of you creates a code and the other enters it. You both confirm before anything is
         shared.
       </Intro>
@@ -92,7 +93,7 @@ function InvitingStep({ code, expiresAt }: { code: string; expiresAt: string }) 
       <Intro title="Send this to your partner">
         They enter it in their own app. Then you confirm that it is really them.
       </Intro>
-      <View style={styles.codeCard}>
+      <Card style={styles.codeCard}>
         <AppText
           variant="code"
           color="accent"
@@ -105,7 +106,7 @@ function InvitingStep({ code, expiresAt }: { code: string; expiresAt: string }) 
         <AppText variant="caption" color="textMuted">
           Works once, until {expiry}
         </AppText>
-      </View>
+      </Card>
       <ErrorText error={cancel.error} />
       <Button label="Share code" onPress={share} disabled={cancel.isPending} />
       <Button
@@ -170,10 +171,10 @@ function PairedStep({ partnerName }: { partnerName: string }) {
 
   return (
     <>
-      <Intro title={`You and ${partnerName} are paired`}>
-        Your shared space is open to the two of you and nobody else.
+      <Intro title={`You and ${partnerName} are connected`}>
+        You can now chat, answer daily questions and keep your dates together.
       </Intro>
-      <Button label="Go to our space" onPress={() => router.dismissTo('/')} />
+      <Button label="Start" onPress={() => router.dismissTo('/')} />
     </>
   );
 }
@@ -195,8 +196,6 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     paddingVertical: Spacing.xl,
     paddingHorizontal: Spacing.md,
-    borderRadius: Radius.md,
-    backgroundColor: Colors.surface,
   },
   skeleton: { gap: Spacing.md },
 });

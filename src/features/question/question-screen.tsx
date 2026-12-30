@@ -1,15 +1,16 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { ErrorText } from '@/components/ui/error-text';
 import { Intro } from '@/components/ui/intro';
 import { QueryStatus } from '@/components/ui/query-status';
 import { Screen } from '@/components/ui/screen';
+import { Reveal } from '@/components/ui/reveal';
 import { TextField } from '@/components/ui/text-field';
-import { Colors, Radius, Spacing } from '@/constants/theme';
 import {
   answerQuestion,
   questionKey,
@@ -33,6 +34,7 @@ export function QuestionScreen() {
 }
 
 function Question({ data }: { data: DailyQuestion }) {
+  const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
   const { question, partnerName, myAnswer, partnerAnswer } = data;
 
@@ -40,8 +42,17 @@ function Question({ data }: { data: DailyQuestion }) {
     return (
       <>
         <Intro title={question} />
-        <AnswerCard name={partnerName} text={partnerAnswer.text} />
-        <AnswerCard name="You" text={myAnswer.text} />
+        <Reveal index={1}>
+          <AnswerCard name={partnerName} text={partnerAnswer.text} />
+        </Reveal>
+        <Reveal index={3}>
+          <AnswerCard name="You" text={myAnswer.text} />
+        </Reveal>
+        <Button
+          label={`Thank ${partnerName}`}
+          variant="outline"
+          onPress={() => router.push('/thank-you')}
+        />
         <AppText color="textMuted">A new question comes tomorrow.</AppText>
       </>
     );
@@ -110,20 +121,11 @@ function AnswerForm({ data, onDone }: { data: DailyQuestion; onDone: () => void 
 
 function AnswerCard({ name, text }: { name: string; text: string | null }) {
   return (
-    <View style={styles.card}>
+    <Card>
       <AppText variant="caption" color="accent">
         {name}
       </AppText>
       <AppText color={text === null ? 'textMuted' : 'text'}>{text ?? 'Skipped this one'}</AppText>
-    </View>
+    </Card>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    gap: Spacing.xs,
-    padding: Spacing.md,
-    borderRadius: Radius.md,
-    backgroundColor: Colors.surface,
-  },
-});

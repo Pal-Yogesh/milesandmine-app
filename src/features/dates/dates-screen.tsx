@@ -1,14 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { ErrorText } from '@/components/ui/error-text';
 import { Intro } from '@/components/ui/intro';
 import { QueryStatus } from '@/components/ui/query-status';
 import { Screen } from '@/components/ui/screen';
-import { Colors, Radius, Spacing } from '@/constants/theme';
 import { formatCountdown, sortByNext } from '@/features/dates/countdown';
 import { datesKey, deleteDate, useDates } from '@/features/dates/dates-api';
 import { confirm } from '@/lib/confirm';
@@ -43,7 +43,7 @@ function DateCard({ id, title, date, repeatsYearly, days }: DateCardProps) {
   });
 
   return (
-    <View style={styles.card}>
+    <Card style={styles.card}>
       <AppText variant="wordmark" color={days < 0 ? 'textMuted' : 'accent'}>
         {formatCountdown(days)}
       </AppText>
@@ -67,16 +67,11 @@ function DateCard({ id, title, date, repeatsYearly, days }: DateCardProps) {
           })
         }
       />
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    gap: Spacing.xs,
-    padding: Spacing.md,
-    paddingBottom: 0,
-    borderRadius: Radius.md,
-    backgroundColor: Colors.surface,
-  },
+  /** The text button at the bottom brings its own space. */
+  card: { paddingBottom: 0 },
 });

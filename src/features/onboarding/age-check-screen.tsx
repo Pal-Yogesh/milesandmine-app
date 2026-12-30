@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 
 import { Screen } from '@/components/ui/screen';
+import { TopGlow } from '@/components/ui/top-glow';
 import { AgeForm } from '@/features/onboarding/age-form';
 import { useOnboardingStore } from '@/features/onboarding/onboarding-store';
 
@@ -10,7 +11,7 @@ export function AgeCheckScreen() {
   const setDateOfBirth = useOnboardingStore((state) => state.setDateOfBirth);
 
   return (
-    <Screen hasHeader>
+    <Screen backdrop={<TopGlow />}>
       <AgeForm
         onSubmit={(dateOfBirth) => {
           setDateOfBirth(dateOfBirth);

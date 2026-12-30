@@ -1,76 +1,143 @@
-import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import { useKeepAwake } from 'expo-keep-awake';
+import { useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
-import { Intro } from '@/components/ui/intro';
+import { Reveal } from '@/components/ui/reveal';
 import { Screen } from '@/components/ui/screen';
-import { Colors } from '@/constants/theme';
+import { Motion, Spacing } from '@/constants/theme';
+import { BreathingScene } from '@/features/breathing/breathing-scene';
+import { countBreaths, PHASE_LABELS, RHYTHMS, type RhythmId } from '@/features/breathing/rhythms';
+import { SessionDone } from '@/features/breathing/session-done';
+import { SessionSetup } from '@/features/breathing/session-setup';
+import { StarrySky } from '@/components/ui/starry-sky';
+import { useBreathing } from '@/features/breathing/use-breathing';
+import { usePartner } from '@/features/pairing/use-pairing';
 
-/** A longer breath out than in. No breath-holding, which some people find uncomfortable. */
-const PHASES = [
-  { label: 'Breathe in', seconds: 4, scale: 1 },
-  { label: 'Breathe out', seconds: 6, scale: 0.55 },
-] as const;
-
-const REST_SCALE = 0.55;
-const CIRCLE_SIZE = 240;
+const MAX_SCENE_SIZE = 340;
 
 export function BreathingScreen() {
-  /** Null while stopped. Even steps breathe in, odd steps breathe out. */
-  const [step, setStep] = useState<number | null>(null);
-  const phase = step === null ? null : PHASES[step % PHASES.length];
-  const scale = useSharedValue<number>(REST_SCALE);
+  const window = useWindowDimensions();
+  const partner = usePartner();
+  const [rhythmId, setRhythmId] = useState<RhythmId>('calm');
+  const [minutes, setMinutes] = useState(1);
+  const breathing = useBreathing();
+  const { status, phase, secondsLeft, breath, breathCount } = breathing;
+  const isActive = status === 'running' || status === 'paused';
 
-  useEffect(() => {
-    const duration = (phase?.seconds ?? 1) * 1000;
-    scale.set(
-      withTiming(phase?.scale ?? REST_SCALE, { duration, easing: Easing.inOut(Easing.quad) }),
-    );
-    if (!phase) return;
+  const { phases } = RHYTHMS.find(({ id }) => id === rhythmId) ?? RHYTHMS[0];
+  const plannedBreaths = countBreaths(phases, minutes);
+  const start = () => breathing.start(phases, plannedBreaths);
 
-    const timer = setTimeout(() => setStep((current) => (current ?? 0) + 1), duration);
-    return () => clearTimeout(timer);
-    // `step` restarts the timer for every breath.
-  }, [phase, step, scale]);
+  // More room for the scene once the choices are gone.
+  const size = Math.min(
+    window.width * 0.8,
+    window.height * (isActive ? 0.42 : 0.32),
+    MAX_SCENE_SIZE,
+  );
 
-  const circleStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+  const copy = {
+    idle: {
+      title: partner ? 'Our quiet place' : 'Your quiet place',
+      hint: partner
+        ? `Breathe on your own, or side by side with ${partner.partnerName}.`
+        : 'Nothing to do here but breathe.',
+    },
+    running: { title: phase ? PHASE_LABELS[phase.kind] : '', hint: '' },
+    paused: { title: 'Paused', hint: 'Take your time.' },
+    done: { title: 'Beautifully done', hint: 'Notice how you feel now. Any answer is fine.' },
+  }[status];
 
   return (
-    <Screen hasHeader>
-      <Intro title="A breathing pause">
-        Follow the circle for as long as you like. Stop at any time if it does not feel good.
-      </Intro>
-      <View style={styles.stage}>
-        <Animated.View style={[styles.circle, circleStyle]} />
-        <View style={styles.label} accessibilityLiveRegion="polite">
-          <AppText variant="wordmark" color="onAccent">
-            {phase?.label ?? 'Ready'}
-          </AppText>
+    <View style={styles.fill}>
+      <StarrySky />
+      <Screen>
+        {status === 'running' ? <KeepScreenOn /> : null}
+        <View style={styles.stage}>
+          <BreathingScene
+            size={size}
+            isPair={partner !== null}
+            // The last breath out ends with the faces together.
+            phase={status === 'done' ? 'hold' : isActive ? (phase?.kind ?? null) : null}
+            isPaused={status === 'paused'}
+            secondsLeft={secondsLeft}
+            breath={breath}
+            breathCount={status === 'idle' ? plannedBreaths : breathCount}
+          />
+          <Animated.View
+            key={copy.title}
+            entering={FadeIn.duration(Motion.enter)}
+            accessibilityLiveRegion="polite"
+            style={styles.copy}>
+            <AppText variant="display" accessibilityRole="header" style={styles.centered}>
+              {copy.title}
+            </AppText>
+            {copy.hint ? (
+              <AppText color="textMuted" style={styles.centered}>
+                {copy.hint}
+              </AppText>
+            ) : null}
+          </Animated.View>
+          {status === 'running' ? (
+            // Reading every second aloud would disturb the breathing.
+            <AppText
+              variant="code"
+              color="accent"
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants">
+              {secondsLeft}
+            </AppText>
+          ) : null}
         </View>
-      </View>
-      <Button
-        label={phase ? 'Stop' : 'Start'}
-        variant={phase ? 'outline' : 'primary'}
-        onPress={() => setStep(phase ? null : 0)}
-      />
-    </Screen>
+        {status === 'idle' ? (
+          <Reveal>
+            <SessionSetup
+              rhythmId={rhythmId}
+              onChangeRhythm={setRhythmId}
+              minutes={minutes}
+              onChangeMinutes={setMinutes}
+              onStart={start}
+            />
+          </Reveal>
+        ) : null}
+        {isActive ? (
+          <View style={styles.controls}>
+            <Button
+              label={status === 'paused' ? 'Go on' : 'Pause'}
+              variant={status === 'paused' ? 'primary' : 'outline'}
+              onPress={status === 'paused' ? breathing.resume : breathing.pause}
+            />
+            <Button label="Stop here" variant="text" onPress={breathing.reset} />
+          </View>
+        ) : null}
+        {status === 'done' ? (
+          <Reveal>
+            <SessionDone onAgain={start} />
+          </Reveal>
+        ) : null}
+        {status === 'idle' ? (
+          <AppText variant="caption" color="textMuted" style={styles.centered}>
+            Stop at any time if it does not feel good.
+          </AppText>
+        ) : null}
+      </Screen>
+    </View>
   );
 }
 
+/** The phone must not lock in the middle of a breath. */
+function KeepScreenOn() {
+  useKeepAwake();
+  return null;
+}
+
 const styles = StyleSheet.create({
-  stage: { flex: 1, minHeight: CIRCLE_SIZE, alignItems: 'center', justifyContent: 'center' },
-  circle: {
-    width: CIRCLE_SIZE,
-    height: CIRCLE_SIZE,
-    borderRadius: CIRCLE_SIZE / 2,
-    backgroundColor: Colors.accent,
-  },
-  label: { position: 'absolute' },
+  fill: { flex: 1 },
+  // Starts below the back button.
+  stage: { flexGrow: 1, paddingTop: Spacing.lg, alignItems: 'center', justifyContent: 'center', gap: Spacing.sm },
+  copy: { alignItems: 'center', gap: Spacing.xs },
+  centered: { textAlign: 'center' },
+  controls: { gap: Spacing.sm },
 });

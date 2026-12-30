@@ -13,6 +13,7 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#2B0E17",
     "ios": {
+      "supportsTablet": true,
       "bundleIdentifier": "com.milesandmine.app",
       "googleServicesFile": "./GoogleService-Info.plist"
     },
@@ -52,6 +53,14 @@
           "android": {
             "kotlinVersion": "2.4.0"
           }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification.png",
+          "color": "#D4AF7F",
+          "defaultChannel": "messages"
         }
       ]
     ],

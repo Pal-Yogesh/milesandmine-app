@@ -1,15 +1,27 @@
-import { useState } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { useState, type ReactNode, type Ref } from 'react';
+import {
+  StyleSheet,
+  TextInput,
+  View,
+  type TextInputInstance,
+  type TextInputProps,
+} from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
-import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
+import { Icon, type IconName } from '@/components/ui/icon';
+import { Radius, Spacing, Typography } from '@/constants/theme';
+import { useTheme } from '@/providers/theme-context';
 
-type TextFieldProps = Omit<TextInputProps, 'style'> & {
+export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   label: string;
   hint?: string;
   error?: string | null;
   /** For long writing. Use with `multiline`. */
   tall?: boolean;
+  icon?: IconName;
+  /** A control at the end of the field. */
+  trailing?: ReactNode;
+  ref?: Ref<TextInputInstance>;
 };
 
 export function TextField({
@@ -17,38 +29,57 @@ export function TextField({
   hint,
   error,
   tall = false,
+  icon,
+  trailing,
   onFocus,
   onBlur,
   ...props
 }: TextFieldProps) {
+  const { colors, isDark } = useTheme();
   const [isFocused, setIsFocused] = useState(false);
   const message = error ?? hint;
+  const activeBorder = isFocused ? colors.accent : colors.border;
 
   return (
     <View style={styles.container}>
       <AppText variant="caption">{label}</AppText>
-      <TextInput
-        accessibilityLabel={label}
-        accessibilityHint={hint}
-        placeholderTextColor={Colors.textMuted}
-        selectionColor={Colors.accent}
+      <View
         style={[
-          styles.input,
-          props.multiline && styles.multiline,
-          tall && styles.tall,
-          isFocused && styles.focused,
-          error ? styles.invalid : null,
-        ]}
-        onFocus={(event) => {
-          setIsFocused(true);
-          onFocus?.(event);
-        }}
-        onBlur={(event) => {
-          setIsFocused(false);
-          onBlur?.(event);
-        }}
-        {...props}
-      />
+          styles.field,
+          {
+            backgroundColor: colors.surface,
+            borderColor: error ? colors.danger : activeBorder,
+          },
+        ]}>
+        {icon ? (
+          <View style={styles.icon}>
+            <Icon name={icon} size={20} color={isFocused ? 'accent' : 'textMuted'} />
+          </View>
+        ) : null}
+        <TextInput
+          accessibilityLabel={label}
+          accessibilityHint={hint}
+          placeholderTextColor={colors.textMuted}
+          selectionColor={colors.accent}
+          keyboardAppearance={isDark ? 'dark' : 'light'}
+          style={[
+            styles.input,
+            { color: colors.text },
+            props.multiline && styles.multiline,
+            tall && styles.tall,
+          ]}
+          onFocus={(event) => {
+            setIsFocused(true);
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setIsFocused(false);
+            onBlur?.(event);
+          }}
+          {...props}
+        />
+        {trailing}
+      </View>
       {message ? (
         <AppText
           variant="caption"
@@ -63,20 +94,22 @@ export function TextField({
 
 const styles = StyleSheet.create({
   container: { gap: Spacing.xs },
-  input: {
-    ...Typography.body,
-    // A fixed line height misplaces the text vertically inside iOS inputs.
-    lineHeight: undefined,
-    minHeight: 54,
-    paddingHorizontal: Spacing.md,
+  field: {
+    flexDirection: 'row',
+    alignItems: 'center',
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
-    color: Colors.text,
+    overflow: 'hidden',
+  },
+  icon: { paddingLeft: Spacing.md },
+  input: {
+    ...Typography.body,
+    flex: 1,
+    // A fixed line height misplaces the text vertically inside iOS inputs.
+    lineHeight: undefined,
+    minHeight: 52,
+    paddingHorizontal: Spacing.md,
   },
   multiline: { minHeight: 112, paddingVertical: Spacing.md, textAlignVertical: 'top' },
   tall: { minHeight: 280 },
-  focused: { borderColor: Colors.accent },
-  invalid: { borderColor: Colors.danger },
 });

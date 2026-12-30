@@ -19,6 +19,12 @@ export function getDaysUntil(
   return thisYear >= 0 ? thisYear : daysTo(Date.UTC(now.getFullYear() + 1, month - 1, day));
 }
 
+/** Whole days since a moment, counted by calendar day on this phone. */
+export function getDaysSince(isoDateTime: string, now = new Date()): number {
+  const toDay = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  return Math.round((toDay(now) - toDay(new Date(isoDateTime))) / DAY_MS);
+}
+
 export function formatCountdown(days: number): string {
   if (days < 0) return 'Passed';
   if (days === 0) return 'Today';

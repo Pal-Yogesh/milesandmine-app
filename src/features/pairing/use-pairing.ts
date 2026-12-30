@@ -27,6 +27,15 @@ export function usePairing() {
   return pairing;
 }
 
+export type Partner = { coupleId: string; partnerName: string };
+
+/** The connected partner, or null for anyone who does not see the shared sections. */
+export function usePartner(): Partner | null {
+  const { profile } = useSession();
+  const { data } = usePairing();
+  return profile?.focus === 'couple' && data?.status === 'paired' ? data : null;
+}
+
 /** For every action that changes the pair: the server answers with the new state. */
 export function usePairingAction<Input = void>(action: (input: Input) => Promise<PairingState>) {
   const { userId } = useSession();

@@ -5,8 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
 import { QueryStatus } from '@/components/ui/query-status';
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { ContentWidth, Spacing } from '@/constants/theme';
 import type { Page } from '@/lib/page';
+import { useColors } from '@/providers/theme-context';
 
 type PagedListProps<T> = {
   query: UseInfiniteQueryResult<InfiniteData<Page<T>>>;
@@ -22,6 +23,7 @@ export function PagedList<T extends { id: string }>({
   emptyText,
   renderItem,
 }: PagedListProps<T>) {
+  const colors = useColors();
   const insets = useSafeAreaInsets();
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
 
@@ -35,7 +37,7 @@ export function PagedList<T extends { id: string }>({
         query.data ? <AppText color="textMuted">{emptyText}</AppText> : <QueryStatus query={query} />
       }
       ListFooterComponent={
-        isFetchingNextPage ? <ActivityIndicator color={Colors.accent} /> : undefined
+        isFetchingNextPage ? <ActivityIndicator color={colors.accent} /> : undefined
       }
       onEndReachedThreshold={0.5}
       onEndReached={() => {
@@ -49,7 +51,7 @@ export function PagedList<T extends { id: string }>({
 const styles = StyleSheet.create({
   content: {
     width: '100%',
-    maxWidth: MaxContentWidth,
+    maxWidth: ContentWidth.narrow,
     alignSelf: 'center',
     paddingTop: Spacing.lg,
     paddingHorizontal: Spacing.lg,

@@ -13,19 +13,19 @@ export function LeaveScreen() {
 
   return (
     <Screen hasHeader>
-      <Intro title="Leave your shared space?">
-        It closes for both of you right away and cannot be reopened. Your shared answers and dates will
-        no longer be available to either of you. You do not need your partner’s agreement, and your
-        private space stays as it is.
+      <Intro title="Disconnect from your partner?">
+        This happens right away for both of you and cannot be undone. Neither of you will be able to
+        open your messages, shared answers or dates, but we keep them stored. You do not need your
+        partner’s agreement, and everything under Private stays as it is.
       </Intro>
       <ErrorText error={leave.error} />
       <Button
-        label="Leave shared space"
+        label="Disconnect"
         onPress={() => leave.mutate(undefined, { onSuccess: () => router.dismissTo('/') })}
         loading={leave.isPending}
       />
       <Button
-        label="Stay"
+        label="Stay connected"
         variant="outline"
         onPress={() => router.back()}
         disabled={leave.isPending}

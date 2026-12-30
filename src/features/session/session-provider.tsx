@@ -1,6 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
 
+import { useOutbox } from '@/features/chat/outbox-store';
+import { useSorting } from '@/features/facts-or-guesses/sorting-store';
+import { useDraft } from '@/features/understand-me/draft-store';
 import { loadProfile, profileKey, type Profile } from '@/features/session/profile-api';
 import { subscribeToUserId } from '@/lib/auth';
 
@@ -32,7 +35,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
     () =>
       subscribeToUserId((nextUserId) => {
         // One person's data must never be visible to the next one on this phone.
-        if (nextUserId === null) queryClient.clear();
+        if (nextUserId === null) {
+          queryClient.clear();
+          useOutbox.getState().clear();
+          useDraft.getState().clear();
+          useSorting.getState().clear();
+        }
         setUserId(nextUserId);
       }),
     [queryClient],

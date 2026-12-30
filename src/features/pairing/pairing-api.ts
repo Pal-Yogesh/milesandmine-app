@@ -1,3 +1,4 @@
+import type { Space } from '@/features/space/space-api';
 import { apiRequest } from '@/lib/api-client';
 
 export type PairingState =
@@ -7,7 +8,14 @@ export type PairingState =
   | { status: 'confirming'; code: string; partnerName: string }
   /** This person used a code and waits for the inviter's approval. */
   | { status: 'waiting'; partnerName: string }
-  | { status: 'paired'; partnerName: string };
+  | {
+      status: 'paired';
+      coupleId: string;
+      partnerName: string;
+      space: Space;
+      /** When the two connected. Missing while an older backend is running. */
+      since?: string;
+    };
 
 export const pairingKey = (userId: string | null) => ['pairing', userId] as const;
 

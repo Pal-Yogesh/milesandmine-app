@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
+import { TopGlow } from '@/components/ui/top-glow';
 import { AgeForm } from '@/features/onboarding/age-form';
 import { createProfile, profileKey } from '@/features/session/profile-api';
 import { useSession } from '@/features/session/session-provider';
@@ -20,7 +21,7 @@ export function CompleteProfileScreen() {
   const leave = useMutation({ mutationFn: signOut });
 
   return (
-    <Screen>
+    <Screen backdrop={<TopGlow />}>
       <AgeForm
         onSubmit={(dateOfBirth) => create.mutate(dateOfBirth)}
         loading={create.isPending}

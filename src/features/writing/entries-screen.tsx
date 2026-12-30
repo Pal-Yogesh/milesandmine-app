@@ -1,14 +1,16 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Intro } from '@/components/ui/intro';
 import { PagedList } from '@/components/ui/paged-list';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { PressableScale } from '@/components/ui/pressable-scale';
+import { Radius, Spacing } from '@/constants/theme';
 import { useEntries } from '@/features/writing/writing-api';
 import { toWritingKind, WRITING_KINDS } from '@/features/writing/writing-kinds';
 import { formatDateTime } from '@/lib/format-date';
+import { useColors } from '@/providers/theme-context';
 
 export function EntriesScreen() {
   const router = useRouter();
@@ -18,6 +20,8 @@ export function EntriesScreen() {
 
   const open = (id: string) =>
     router.push({ pathname: '/writing/[kind]/[id]', params: { kind, id } });
+
+  const colors = useColors();
 
   return (
     <PagedList
@@ -30,16 +34,16 @@ export function EntriesScreen() {
       }
       emptyText={copy.empty}
       renderItem={(entry) => (
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityHint="Opens this page"
           onPress={() => open(entry.id)}
-          style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+          style={[styles.card, { backgroundColor: colors.surface }]}>
           <AppText variant="caption" color="textMuted">
             {formatDateTime(entry.createdAt)}
           </AppText>
           <AppText numberOfLines={3}>{entry.text}</AppText>
-        </Pressable>
+        </PressableScale>
       )}
     />
   );
@@ -51,9 +55,5 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
     padding: Spacing.md,
     borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.surface,
-    backgroundColor: Colors.surface,
   },
-  pressed: { borderColor: Colors.border },
 });

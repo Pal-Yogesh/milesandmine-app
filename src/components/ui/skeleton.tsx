@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { StyleSheet, type DimensionValue } from 'react-native';
+import type { DimensionValue } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -7,7 +7,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Colors, Radius } from '@/constants/theme';
+import { Radius } from '@/constants/theme';
+import { useColors } from '@/providers/theme-context';
 
 type SkeletonProps = {
   width?: DimensionValue;
@@ -17,6 +18,7 @@ type SkeletonProps = {
 
 /** Placeholder block for content that is still loading. Hidden from screen readers. */
 export function Skeleton({ width = '100%', height, radius = Radius.sm }: SkeletonProps) {
+  const colors = useColors();
   const opacity = useSharedValue(1);
 
   useEffect(() => {
@@ -29,11 +31,7 @@ export function Skeleton({ width = '100%', height, radius = Radius.sm }: Skeleto
     <Animated.View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.block, { width, height, borderRadius: radius }, pulse]}
+      style={[{ backgroundColor: colors.surface, width, height, borderRadius: radius }, pulse]}
     />
   );
 }
-
-const styles = StyleSheet.create({
-  block: { backgroundColor: Colors.surface },
-});

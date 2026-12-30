@@ -1,69 +1,94 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import { randomUUID } from 'expo-crypto';
+import { useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useState } from 'react';
 
-import { Button } from '@/components/ui/button';
-import { ChoiceGroup } from '@/components/ui/choice-group';
-import { ErrorText } from '@/components/ui/error-text';
-import { Intro } from '@/components/ui/intro';
 import { Screen } from '@/components/ui/screen';
-import { TextField } from '@/components/ui/text-field';
+import { StepProgress } from '@/components/ui/step-progress';
 import {
+  checkInKey,
   checkInsKey,
   createCheckIn,
   FEELINGS,
-  NEEDS,
-  type CheckInInput,
+  type Feeling,
+  type Need,
 } from '@/features/check-in/check-in-api';
+import { FeelingStep } from '@/features/check-in/feeling-step';
+import { IntensityStep } from '@/features/check-in/intensity-step';
+import { NeedStep } from '@/features/check-in/need-step';
+import { SavedStep } from '@/features/check-in/saved-step';
 
-const INTENSITIES = [
-  { value: 1, label: 'A little' },
-  { value: 2, label: 'Somewhat' },
-  { value: 3, label: 'Quite' },
-  { value: 4, label: 'Very' },
-  { value: 5, label: 'Extremely' },
-] as const;
+const STEP_COUNT = 3;
 
+/** One question at a time. Home can open it with the feeling already chosen. */
 export function CheckInScreen() {
-  const router = useRouter();
   const queryClient = useQueryClient();
-  const [feeling, setFeeling] = useState<CheckInInput['feeling'] | null>(null);
+  const params = useLocalSearchParams<{ feeling?: string }>();
+  const [feeling, setFeeling] = useState<Feeling | null>(
+    () => FEELINGS.find(({ value }) => value === params.feeling)?.value ?? null,
+  );
+  const [firstStep, setFirstStep] = useState(feeling ? 1 : 0);
+  const [step, setStep] = useState(firstStep);
   const [intensity, setIntensity] = useState<number | null>(null);
-  const [need, setNeed] = useState<CheckInInput['need'] | null>(null);
+  const [need, setNeed] = useState<Need | null>(null);
   const [note, setNote] = useState('');
+
+  const [id] = useState(() => randomUUID());
 
   const save = useMutation({
     mutationFn: createCheckIn,
-    onSuccess: () => {
+    onSuccess: (checkIn) => {
+      queryClient.setQueryData(checkInKey(checkIn.id), checkIn);
       void queryClient.invalidateQueries({ queryKey: checkInsKey });
-      router.replace('/check-ins');
     },
   });
 
-  const input = feeling && intensity && need ? { feeling, intensity, need, note } : null;
+  // Going back returns to the previous question before it leaves the screen.
+  usePreventRemove(step > firstStep && !save.data, () => setStep(step - 1));
+
+  if (save.data) {
+    return (
+      <Screen hasHeader>
+        <SavedStep checkIn={save.data} />
+      </Screen>
+    );
+  }
 
   return (
     <Screen hasHeader>
-      <Intro title="How are you feeling?">There is no wrong answer. This stays private to you.</Intro>
-      <ChoiceGroup label="Right now I feel" options={FEELINGS} value={feeling} onChange={setFeeling} />
-      <ChoiceGroup label="How strongly?" options={INTENSITIES} value={intensity} onChange={setIntensity} />
-      <ChoiceGroup label="What might help?" options={NEEDS} value={need} onChange={setNeed} />
-      <TextField
-        label="Anything to add? (optional)"
-        value={note}
-        onChangeText={setNote}
-        maxLength={1000}
-        multiline
-      />
-      <ErrorText error={save.error} />
-      <Button
-        label="Save check-in"
-        disabled={!input}
-        loading={save.isPending}
-        onPress={() => {
-          if (input) save.mutate(input);
-        }}
-      />
+      <StepProgress step={step} count={STEP_COUNT} />
+      {step === 0 || !feeling ? (
+        <FeelingStep
+          value={feeling}
+          onChange={(next) => {
+            setFeeling(next);
+            setStep(1);
+          }}
+        />
+      ) : step === 1 ? (
+        <IntensityStep
+          feeling={feeling}
+          value={intensity}
+          onChange={setIntensity}
+          onNext={() => setStep(2)}
+          onChangeFeeling={() => {
+            setFirstStep(0);
+            setStep(0);
+          }}
+        />
+      ) : (
+        <NeedStep
+          value={need}
+          onChange={setNeed}
+          note={note}
+          onChangeNote={setNote}
+          isSaving={save.isPending}
+          error={save.error}
+          onSave={() => {
+            if (intensity && need) save.mutate({ id, feeling, intensity, need, note });
+          }}
+        />
+      )}
     </Screen>
   );
 }

@@ -1,7 +1,9 @@
-import { ActivityIndicator, Pressable, StyleSheet, type PressableProps } from 'react-native';
+import { ActivityIndicator, StyleSheet, type PressableProps } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { PressableScale } from '@/components/ui/pressable-scale';
+import { Radius, Spacing } from '@/constants/theme';
+import { useColors } from '@/providers/theme-context';
 
 type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   label: string;
@@ -17,30 +19,33 @@ export function Button({
   disabled,
   ...props
 }: ButtonProps) {
+  const colors = useColors();
   const isDisabled = Boolean(disabled) || loading;
   const color = variant === 'primary' ? 'onAccent' : 'text';
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
-      style={({ pressed }) => [
+      style={[
         styles.base,
-        styles[variant],
-        pressed && (variant === 'primary' ? styles.primaryPressed : styles.pressed),
-        isDisabled && styles.disabled,
+        variant === 'primary' && { backgroundColor: colors.accent },
+        variant === 'outline' && { borderWidth: 1, borderColor: colors.border },
       ]}
       {...props}>
       {loading ? (
-        <ActivityIndicator color={Colors[color]} />
+        <ActivityIndicator color={colors[color]} />
       ) : (
-        <AppText variant="label" color={color} style={styles.label}>
+        <AppText
+          variant="label"
+          color={color}
+          style={[styles.label, isDisabled && styles.disabledLabel]}>
           {label}
         </AppText>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -53,11 +58,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primary: { backgroundColor: Colors.accent },
-  outline: { borderWidth: 1, borderColor: Colors.border },
-  text: {},
-  primaryPressed: { backgroundColor: Colors.accentPressed },
-  pressed: { backgroundColor: Colors.surface },
-  disabled: { opacity: 0.6 },
   label: { textAlign: 'center' },
+  disabledLabel: { opacity: 0.55 },
 });

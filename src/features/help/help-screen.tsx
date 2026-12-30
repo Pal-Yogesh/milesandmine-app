@@ -24,6 +24,7 @@ export function HelpScreen() {
       {CONTACTS.map(({ label, value, phone }) => (
         <NavRow
           key={phone}
+          icon="help"
           label={label}
           value={value}
           onPress={() => {

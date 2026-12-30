@@ -24,7 +24,7 @@ export function JoinScreen() {
     return (
       <Screen hasHeader>
         <Intro title={`${inviterName} invited you`}>
-          Is this your partner? They will see your name and confirm before your shared space opens.
+          Is this your partner? They will see your name and confirm before you are connected.
         </Intro>
         <ErrorText error={join.error} />
         <Button
